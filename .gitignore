@@ -1,0 +1,32 @@
+# Data, checkpoints and outputs: download or generate them locally (see README.md)
+/data/
+/results/
+/outputs/
+/my_outputs/
+/goal_results/
+/goal_with_orient_loss_new/
+dataset/flex/pretrained_models/ckpts/
+*.pt
+*.pth
+*.ckpt
+align_data_testing/
+
+# Logs
+wandb/
+slurm-*.out
+*.log
+*.prof
+
+# Build artifacts
+__pycache__/
+*.egg-info/
+*.egg
+model/pointtransformer/build/
+model/pointtransformer/dist/
+*.so
+*.o
+
+# Editors and notebooks
+.ipynb_checkpoints/
+.vscode/
+.idea/
