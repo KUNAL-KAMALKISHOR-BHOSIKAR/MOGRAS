@@ -5,7 +5,7 @@
 Kunal Bhosikar<sup>1</sup>, Siddharth Katageri<sup>1</sup>, Vivek Madhavaram<sup>1</sup>, Kai Han<sup>2</sup>, Charu Sharma<sup>1</sup><br>
 <sup>1</sup>Machine Learning Lab, IIIT Hyderabad · <sup>2</sup>Visual AI Lab, The University of Hong Kong
 
-[Project page](https://kunal-kamalkishor-bhosikar.github.io/projects/MOGRAS/) · [arXiv](https://arxiv.org/abs/2510.22199) · [Paper (PDF)](https://arxiv.org/pdf/2510.22199) · Dataset: coming soon
+[Project page](https://kunal-kamalkishor-bhosikar.github.io/projects/MOGRAS/) · [arXiv](https://arxiv.org/abs/2510.22199) · [Paper (PDF)](https://arxiv.org/pdf/2510.22199) · [Dataset](https://huggingface.co/datasets/kunalbhosikar/MOGRAS)
 
 ![MOGRAS: a person walks through a 3D scene to a small object and grasps it](assets/teaser.jpg)
 
@@ -27,6 +27,7 @@ This repository contains:
 | --- | --- |
 | `dataset/align_motion.py` | Main generation script: walk alignment, object placement, grasp synthesis and motion infilling |
 | `dataset/scenes_refine.py` | Scene refinement: aligns ScanNet floors to the z = 0 plane |
+| `dataset/export_sequence.py` | Rebuilds the scene, object and body meshes of a sequence from the released dataset |
 | `dataset/grabpose_forscene.py`, `dataset/flex/` | Scene-aware full-body grasp synthesis, built on [FLEX](https://github.com/purvaten/FLEX) |
 | `dataset/priormdm/` | Motion infilling with [PriorMDM](https://github.com/priorMDM/priorMDM) |
 | `dataset/preproc.py`, `dataset/augment_pos_ori.py` | Turn the generated sequences into GNet++ training data |
@@ -59,6 +60,29 @@ pip install ./dataset/bps_torch
 cd model/pointtransformer && python setup.py install && cd ../..
 ```
 
+## The MOGRAS dataset
+
+The dataset is on [Hugging Face](https://huggingface.co/datasets/kunalbhosikar/MOGRAS). It is gated, so accept the terms on
+that page first. This release holds the training split (11,479 sequences) as SMPL-X motion and object poses, with
+no ScanNet, GRAB or SMPL-X files; the dataset page describes the format. To download it into this repository
+(`hf` comes with a recent `huggingface_hub`: `pip install -U huggingface_hub`, then `hf auth login`):
+
+```bash
+hf download kunalbhosikar/MOGRAS --repo-type dataset --local-dir downloads/mogras
+mkdir -p data/motion
+unzip -q downloads/mogras/MOGRAS_train.zip -d data/motion/
+cp downloads/mogras/scene_refinement.npz data/motion/align_walk_grasp_scene/
+```
+
+`dataset/export_sequence.py` rebuilds a sequence's scene, object and body meshes from your own copies of ScanNet,
+GRAB and SMPL-X, set up as described in the next section:
+
+```bash
+python dataset/export_sequence.py \
+    --sequence data/motion/align_walk_grasp_scene/walk/train/scene0000_000180_f678327a-3b67-4a28-83d7-630aab5f942a \
+    --index 0 --out exports/example
+```
+
 ## Data and models
 
 The datasets and body models that MOGRAS is built from have licenses that do not allow us to redistribute
@@ -82,7 +106,7 @@ data/
 ├── motion/
 │   ├── pure_motion_my/walk/        AMASS walking segments, extracted with BABEL labels
 │   │                               using HUMANISE's dataset/babel_process.py    https://github.com/Silverster98/HUMANISE
-│   └── align_walk_grasp_scene/     MOGRAS sequences, written by dataset/align_motion.py
+│   └── align_walk_grasp_scene/     MOGRAS sequences: download them (see above) or generate them
 └── mdm/
     ├── model_save/root_horizontal_finetuned/model000280000.pt
     │                               PriorMDM "root_horizontal_control" model     https://github.com/priorMDM/priorMDM
